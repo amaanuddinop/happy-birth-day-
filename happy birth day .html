@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Nakshatra</title>
+    <style>
+        body { margin: 0; background: #000b1a; color: white; font-family: 'Arial', sans-serif; overflow: hidden; height: 100vh; }
+        
+        /* 1. THE MOON */
+        .moon {
+            position: absolute; top: 40px; left: 40px; width: 100px; height: 100px;
+            background: #fdfae5; border-radius: 50%;
+            box-shadow: 0 0 60px 20px rgba(253, 250, 229, 0.2); z-index: 1;
+        }
+
+        /* 2. TEXT CONTENT */
+        .content { position: absolute; top: 10%; width: 100%; text-align: center; z-index: 20; pointer-events: none; }
+        #days-count { font-size: 5rem; font-weight: bold; text-shadow: 0 0 30px #ff4d6d; display: block; margin: 10px 0; }
+        .bday-name {
+            font-size: 3.5rem; color: #ff4d6d; text-shadow: 0 0 20px #fff;
+            display: none; margin-top: 20px; animation: fadeIn 2s ease-in;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 3. GIFT BUTTON */
+        #gift-btn {
+            position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
+            padding: 20px 50px; font-size: 1.8rem; background: #ff4d6d; color: white;
+            border: none; border-radius: 50px; cursor: pointer; z-index: 100;
+            box-shadow: 0 0 30px #ff4d6d; transition: 0.3s; font-weight: bold;
+        }
+        #gift-btn:hover { transform: translate(-50%, -50%) scale(1.1); background: #ff758c; }
+
+        /* 4. MASSIVE HEART TREE */
+        .tree-container { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 5; display: none; }
+        .trunk {
+            width: 35px; height: 220px; background: linear-gradient(to right, #1a0f08, #3d2516, #1a0f08);
+            border-radius: 10px 10px 0 0; margin: 0 auto;
+        }
+        .heart {
+            position: absolute; width: 16px; height: 16px; background: #ff4d6d;
+            transform: rotate(45deg); opacity: 0;
+        }
+        .heart::before, .heart::after {
+            content: ""; width: 16px; height: 16px; background: inherit; border-radius: 50%; position: absolute;
+        }
+        .heart::before { top: -8px; left: 0; }
+        .heart::after { left: -8px; top: 0; }
+        @keyframes bloom { 0% { transform: scale(0) rotate(45deg); opacity: 0; } 100% { transform: scale(1) rotate(45deg); opacity: 0.9; } }
+
+        /* 5. BALLOONS (LOTS OF THEM) */
+        .balloon {
+            position: absolute; bottom: -200px; width: 50px; height: 70px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; z-index: 2;
+            animation: floatUp 12s linear infinite;
+        }
+        .balloon::after { content: ""; position: absolute; bottom: -45px; left: 24px; width: 1px; height: 45px; background: rgba(255,255,255,0.2); }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-135vh) rotate(15deg); } }
+
+        /* 6. CRACKERS CANVAS */
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+        #player { position: absolute; visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <div id="player"></div>
+    <canvas id="crackers"></canvas>
+    <div class="moon"></div>
+
+    <div class="content">
+        <p style="letter-spacing: 5px; color: #ffb7c5; margin: 0;">LUCKIER SINCE</p>
+        <span id="days-count">0</span>
+        <p id="time-detail" style="font-size: 1.5rem; font-weight: 300;">00 Hours 00 Minutes</p>
+        <div id="nakshatra-text" class="bday-name">HAPPY BIRTHDAY NAKSHATRA! 💖</div>
+    </div>
+
+    <button id="gift-btn" onclick="startSurprise()">Open My Gift! 🎁</button>
+
+    <div class="tree-container" id="tree">
+        <div id="canopy"></div>
+        <div class="trunk"></div>
+    </div>
+
+    <script>
+        // --- BIRTHDAY SET FOR 5,844 DAYS ---
+        const birthDate = new Date("2010-01-01T00:00:00");
+
+        // --- YOUTUBE SONG API ---
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0',
+                videoId: 'UdLKbUi6Lt8',
+                events: { 'onReady': function() {} }
+            });
+        }
+
+        // --- SURPRISE TRIGGER ---
+        function startSurprise() {
+            if (player && player.playVideo) { player.playVideo(); }
+            document.getElementById('gift-btn').style.display = 'none';
+            document.getElementById('tree').style.display = 'block';
+            document.getElementById('nakshatra-text').style.display = 'block';
+            createTree();
+            startCrackers();
+        }
+
+        // --- TIMER ---
+        function updateTimer() {
+            const diff = new Date() - birthDate;
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            document.getElementById("days-count").innerText = d + " DAYS";
+            document.getElementById("time-detail").innerText = `${h} HOURS ${m} MINS`;
+        }
+        setInterval(updateTimer, 1000); updateTimer();
+
+        // --- MASSIVE TREE ---
+        function createTree() {
+            const canopy = document.getElementById('canopy');
+            for (let i = 0; i < 1100; i++) {
+                const h = document.createElement('div');
+                h.className = 'heart';
+                const r = Math.pow(Math.random(), 0.5) * 350; 
+                const theta = Math.random() * 2 * Math.PI;
+                h.style.left = `${Math.cos(theta) * r}px`;
+                h.style.bottom = `${220 + (Math.sin(theta) * r * 0.6)}px`;
+                h.style.backgroundColor = `hsl(${Math.random() * 40 + 330}, 100%, ${50 + Math.random()*30}%)`;
+                h.style.animation = `bloom 3s ease-out forwards ${Math.random() * 3}s`;
+                canopy.appendChild(h);
+            }
+        }
+
+        // --- BALLOONS (TRIGGERED IMMEDIATELY) ---
+        function createBalloons() {
+            for (let i = 0; i < 120; i++) { // Increased to 120 balloons
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.left = Math.random() * 100 + "vw";
+                b.style.backgroundColor = `hsla(${Math.random() * 360}, 80%, 60%, 0.7)`;
+                b.style.animationDelay = Math.random() * 30 + "s"; // Longer spread
+                document.body.appendChild(b);
+            }
+        }
+        createBalloons(); // Run immediately
+
+        // --- CRACKERS ---
+        const canvas = document.getElementById('crackers');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startCrackers() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            setInterval(createFirework, 700);
+            animateCrackers();
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height / 2);
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: x, y: y,
+                    dx: (Math.random() - 0.5) * 12,
+                    dy: (Math.random() - 0.5) * 12,
+                    alpha: 1,
+                    color: color
+                });
+            }
+        }
+
+        function animateCrackers() {
+            ctx.fillStyle = 'rgba(0, 11, 26, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.dx; p.y += p.dy; p.dy += 0.05; p.alpha -= 0.01;
+                if (p.alpha <= 0) particles.splice(i, 1);
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+            });
+            requestAnimationFrame(animateCrackers);
+        }
+    </script>
+</body>
+</html>
